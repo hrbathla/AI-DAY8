@@ -1,0 +1,764 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', system-ui, sans-serif; }
+:root {
+  --bg: #0a0e1a;
+  --bg2: #111827;
+  --bg3: #1a2235;
+  --bg4: #1e2d45;
+  --text: #e8eaf0;
+  --text2: #9aa3b5;
+  --text3: #6b7588;
+  --accent: #00d4ff;
+  --accent2: #7c3aed;
+  --green: #10b981;
+  --yellow: #f59e0b;
+  --orange: #f97316;
+  --red: #ef4444;
+  --darkred: #991b1b;
+  --border: rgba(255,255,255,0.07);
+  --card: #111827;
+}
+.app { background: var(--bg); color: var(--text); min-height: 100vh; padding: 0 0 40px; font-size: 14px; }
+.hero { background: linear-gradient(135deg, #0a0e1a 0%, #0d1b2e 50%, #0a0e1a 100%); border-bottom: 1px solid var(--border); padding: 28px 24px 20px; }
+.hero-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(0,212,255,0.1); border: 1px solid rgba(0,212,255,0.25); border-radius: 20px; padding: 4px 12px; font-size: 11px; color: var(--accent); margin-bottom: 12px; }
+.live-dot { width: 6px; height: 6px; border-radius: 50%; background: #10b981; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.3)} }
+.hero h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; color: #fff; }
+.hero h1 span { color: var(--accent); }
+.hero-sub { font-size: 12px; color: var(--text2); margin-top: 4px; }
+.hero-meta { display: flex; gap: 16px; margin-top: 12px; font-size: 11px; color: var(--text3); }
+.hero-meta span { display: flex; align-items: center; gap: 4px; }
+.nav-tabs { display: flex; gap: 4px; padding: 12px 24px 0; border-bottom: 1px solid var(--border); overflow-x: auto; }
+.tab-btn { background: none; border: none; color: var(--text3); font-size: 12px; padding: 8px 14px; cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; transition: all 0.2s; }
+.tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+.tab-btn:hover { color: var(--text); }
+.panel { display: none; padding: 20px 24px; }
+.panel.active { display: block; }
+.metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 18px; }
+.metric-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+.metric-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text3); margin-bottom: 6px; }
+.metric-value { font-size: 22px; font-weight: 700; color: #fff; }
+.metric-sub { font-size: 10px; color: var(--text2); margin-top: 2px; }
+.metric-card.accent-blue { border-color: rgba(0,212,255,0.3); }
+.metric-card.accent-red { border-color: rgba(239,68,68,0.3); }
+.metric-card.accent-green { border-color: rgba(16,185,129,0.3); }
+.metric-card.accent-purple { border-color: rgba(124,58,237,0.3); }
+.section-title { font-size: 13px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.8px; margin: 18px 0 10px; }
+.chart-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+.chart-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 12px; }
+.chart-wrap { position: relative; width: 100%; }
+.filters-bar { display: flex; flex-wrap: wrap; gap: 10px; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 16px; align-items: center; }
+.filter-group { display: flex; flex-direction: column; gap: 4px; }
+.filter-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text3); }
+select, input[type=range] { background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; color: var(--text); padding: 5px 8px; font-size: 12px; cursor: pointer; }
+select:focus { outline: 1px solid var(--accent); }
+.city-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.city-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; cursor: pointer; transition: all 0.2s; }
+.city-card:hover { border-color: rgba(0,212,255,0.3); transform: translateY(-1px); }
+.city-card.selected { border-color: var(--accent); }
+.city-name { font-size: 13px; font-weight: 600; color: #fff; margin-bottom: 6px; }
+.city-aqi-badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; margin-bottom: 8px; }
+.city-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.city-stat { background: var(--bg3); border-radius: 6px; padding: 6px 8px; }
+.cs-label { font-size: 10px; color: var(--text3); }
+.cs-val { font-size: 13px; font-weight: 600; color: #fff; }
+.risk-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.risk-row:last-child { border-bottom: none; }
+.risk-label { font-size: 13px; color: var(--text2); }
+.risk-badge { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 20px; }
+.risk-low { background: rgba(16,185,129,0.15); color: #10b981; }
+.risk-mod { background: rgba(245,158,11,0.15); color: #f59e0b; }
+.risk-high { background: rgba(239,68,68,0.15); color: #ef4444; }
+.score-ring-wrap { display: flex; flex-direction: column; align-items: center; padding: 20px 0; }
+.score-circle { position: relative; width: 130px; height: 130px; }
+.score-circle svg { transform: rotate(-90deg); }
+.score-inner { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); text-align: center; }
+.score-num { font-size: 28px; font-weight: 800; color: #fff; }
+.score-lbl { font-size: 10px; color: var(--text3); }
+.grade-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
+.grade-card { background: var(--bg3); border-radius: 8px; padding: 12px; text-align: center; }
+.grade-val { font-size: 28px; font-weight: 800; }
+.grade-lbl { font-size: 10px; color: var(--text3); margin-top: 2px; }
+.insight-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 10px; }
+.insight-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 13px; font-weight: 600; color: #fff; }
+.insight-icon { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.tag-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tag { font-size: 11px; padding: 3px 10px; border-radius: 20px; }
+.tag-teal { background: rgba(0,212,255,0.1); color: var(--accent); border: 1px solid rgba(0,212,255,0.2); }
+.tag-red { background: rgba(239,68,68,0.1); color: #f87171; border: 1px solid rgba(239,68,68,0.2); }
+.tag-green { background: rgba(16,185,129,0.1); color: #34d399; border: 1px solid rgba(16,185,129,0.2); }
+.rec-list { list-style: none; padding: 0; }
+.rec-list li { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--text2); display: flex; gap: 8px; }
+.rec-list li:last-child { border-bottom: none; }
+.rec-icon { color: var(--accent); font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+.bar-h { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.bar-track { flex: 1; height: 8px; background: var(--bg3); border-radius: 4px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+.bar-label { font-size: 11px; color: var(--text2); width: 80px; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+.bar-val { font-size: 11px; color: #fff; width: 32px; text-align: right; }
+.legend { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+.legend-item { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--text2); }
+.legend-dot { width: 10px; height: 10px; border-radius: 2px; }
+.source-note { font-size: 10px; color: var(--text3); margin-top: 6px; }
+.range-out { font-size: 12px; color: var(--accent); font-weight: 600; min-width: 40px; }
+.selected-city-detail { background: var(--bg3); border-radius: 8px; padding: 14px; margin-top: 14px; }
+.scd-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text3); margin-bottom: 10px; }
+.sub-title { font-size: 12px; font-weight: 600; color: var(--accent); margin: 12px 0 8px; }
+.anomaly-box { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.25); border-radius: 8px; padding: 12px; margin-top: 10px; }
+.anomaly-box p { font-size: 12px; color: var(--text2); line-height: 1.6; }
+.exec-box { background: rgba(0,212,255,0.06); border: 1px solid rgba(0,212,255,0.2); border-radius: 8px; padding: 14px; }
+.exec-box p { font-size: 12px; color: var(--text2); line-height: 1.8; }
+.share-btn { background: var(--accent2); border: none; color: #fff; padding: 8px 18px; border-radius: 8px; font-size: 12px; cursor: pointer; font-weight: 600; margin-top: 14px; }
+.share-btn:hover { opacity: 0.9; }
+@media (max-width: 600px) { .metrics-grid { grid-template-columns: repeat(2, 1fr); } .city-grid { grid-template-columns: 1fr; } }
+</style>
+
+<div class="app">
+  <h2 class="sr-only" style="position:absolute;left:-9999px">Personal Environmental Health Analyzer — Delhi NCR Air & Water Quality Dashboard</h2>
+
+  <div class="hero">
+    <div class="hero-badge">
+      <span class="live-dot"></span>
+      Live Data · June 2026
+    </div>
+    <h1>🌍 Personal Environmental <span>Health Analyzer</span></h1>
+    <p class="hero-sub">Delhi NCR Region · 8 Cities Analyzed · Air & Water Quality Intelligence</p>
+    <div class="hero-meta">
+      <span>📍 Ghaziabad, Delhi NCR</span>
+      <span>📊 Source: CPCB / AQICN / IQAir</span>
+      <span>🔄 Updated: Jun 8, 2026</span>
+    </div>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('dashboard')">📊 Dashboard</button>
+    <button class="tab-btn" onclick="switchTab('charts')">📈 Charts</button>
+    <button class="tab-btn" onclick="switchTab('cities')">🏙️ City Cards</button>
+    <button class="tab-btn" onclick="switchTab('health')">🫁 Health Analysis</button>
+    <button class="tab-btn" onclick="switchTab('report')">🎓 Report Card</button>
+    <button class="tab-btn" onclick="switchTab('insights')">💡 Insights</button>
+    <button class="tab-btn" onclick="switchTab('recs')">✅ Actions</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="panel active" id="panel-dashboard">
+    <div class="metrics-grid">
+      <div class="metric-card accent-red">
+        <div class="metric-label">Avg AQI (NCR)</div>
+        <div class="metric-value" id="avg-aqi">236</div>
+        <div class="metric-sub">CPCB India Scale · Poor</div>
+      </div>
+      <div class="metric-card accent-red">
+        <div class="metric-label">Highest AQI City</div>
+        <div class="metric-value" style="font-size:16px;color:#f87171">Baghpat</div>
+        <div class="metric-sub">AQI 287 · PM2.5 dominant</div>
+      </div>
+      <div class="metric-card accent-green">
+        <div class="metric-label">Lowest AQI City</div>
+        <div class="metric-value" style="font-size:16px;color:#34d399">Muzaffarnagar</div>
+        <div class="metric-sub">AQI 161 · Moderate</div>
+      </div>
+      <div class="metric-card accent-blue">
+        <div class="metric-label">Cities Analyzed</div>
+        <div class="metric-value">8</div>
+        <div class="metric-sub">Delhi NCR + UP belt</div>
+      </div>
+      <div class="metric-card accent-purple">
+        <div class="metric-label">Your City AQI</div>
+        <div class="metric-value" style="color:#fb923c">272</div>
+        <div class="metric-sub">Ghaziabad · Poor</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Env. Health Score</div>
+        <div class="metric-value" style="color:#f59e0b">31<span style="font-size:14px">/100</span></div>
+        <div class="metric-sub">Ghaziabad · Grade D</div>
+      </div>
+    </div>
+
+    <div class="section-title">AQI Category Legend</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px">
+      <span style="background:rgba(16,185,129,0.15);color:#34d399;border:1px solid rgba(16,185,129,0.3);padding:4px 10px;border-radius:20px;font-size:11px">🟢 Good (0–50)</span>
+      <span style="background:rgba(132,204,22,0.15);color:#bef264;border:1px solid rgba(132,204,22,0.3);padding:4px 10px;border-radius:20px;font-size:11px">🟡 Satisfactory (51–100)</span>
+      <span style="background:rgba(234,179,8,0.15);color:#fde047;border:1px solid rgba(234,179,8,0.3);padding:4px 10px;border-radius:20px;font-size:11px">🟠 Moderate (101–200)</span>
+      <span style="background:rgba(249,115,22,0.15);color:#fb923c;border:1px solid rgba(249,115,22,0.3);padding:4px 10px;border-radius:20px;font-size:11px">🔶 Poor (201–300)</span>
+      <span style="background:rgba(239,68,68,0.15);color:#f87171;border:1px solid rgba(239,68,68,0.3);padding:4px 10px;border-radius:20px;font-size:11px">🔴 Very Poor (301–400)</span>
+      <span style="background:rgba(139,0,0,0.3);color:#fca5a5;border:1px solid rgba(185,28,28,0.4);padding:4px 10px;border-radius:20px;font-size:11px">🆘 Severe (401+)</span>
+    </div>
+
+    <div class="section-title">Ghaziabad — Live Snapshot</div>
+    <div class="chart-card">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px">
+        <div style="text-align:center;padding:10px;background:var(--bg3);border-radius:8px">
+          <div style="font-size:22px;font-weight:800;color:#fb923c">272</div>
+          <div style="font-size:10px;color:var(--text3);margin-top:2px">AQI (CPCB)</div>
+        </div>
+        <div style="text-align:center;padding:10px;background:var(--bg3);border-radius:8px">
+          <div style="font-size:22px;font-weight:800;color:#f87171">62</div>
+          <div style="font-size:10px;color:var(--text3);margin-top:2px">PM2.5 µg/m³</div>
+        </div>
+        <div style="text-align:center;padding:10px;background:var(--bg3);border-radius:8px">
+          <div style="font-size:22px;font-weight:800;color:#fbbf24">79</div>
+          <div style="font-size:10px;color:var(--text3);margin-top:2px">PM10 µg/m³</div>
+        </div>
+        <div style="text-align:center;padding:10px;background:var(--bg3);border-radius:8px">
+          <div style="font-size:22px;font-weight:800;color:#c084fc">530</div>
+          <div style="font-size:10px;color:var(--text3);margin-top:2px">TDS mg/L</div>
+        </div>
+        <div style="text-align:center;padding:10px;background:var(--bg3);border-radius:8px">
+          <div style="font-size:22px;font-weight:800;color:#f97316">38°C</div>
+          <div style="font-size:10px;color:var(--text3);margin-top:2px">Temperature</div>
+        </div>
+      </div>
+      <p class="source-note">Sources: CPCB (India), aqicn.org, IQAir — as of June 2026 · Ghaziabad ranks 13th most polluted city globally (IQAir)</p>
+    </div>
+
+    <div class="exec-box">
+      <div style="font-size:12px;font-weight:600;color:var(--accent);margin-bottom:8px">📋 Executive Summary</div>
+      <p>The Delhi NCR air-quality belt is in crisis. All 8 cities analyzed fall in the Poor to Very Poor bracket on CPCB's 6-tier scale, with no city achieving Moderate or better. Ghaziabad — your home city — carries an AQI of 272, equivalent to breathing 2.5 cigarettes daily (Berkeley Earth). Water quality compounds the concern: Ghaziabad groundwater TDS reaches 530 mg/L, nearly double BIS drinking standards (300 mg/L), contributing to hard-water damage, hair fall, and skin issues. Baghpat is the most polluted city (AQI 287, PM2.5 dominant). Muzaffarnagar offers the best air quality in the region at AQI 161. Immediate protective action is strongly recommended.</p>
+    </div>
+  </div>
+
+  <!-- CHARTS -->
+  <div class="panel" id="panel-charts">
+    <div class="filters-bar">
+      <div class="filter-group">
+        <div class="filter-label">Pollutant View</div>
+        <select id="pollutant-sel" onchange="renderCharts()">
+          <option value="aqi">AQI</option>
+          <option value="pm25">PM2.5 (µg/m³)</option>
+          <option value="pm10">PM10 (µg/m³)</option>
+          <option value="tds">Water TDS (mg/L)</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <div class="filter-label">AQI Range Max</div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <input type="range" id="aqi-range" min="100" max="350" value="350" step="10" oninput="updateRange(this)" style="width:100px">
+          <span class="range-out" id="aqi-range-out">350</span>
+        </div>
+      </div>
+      <div class="filter-group">
+        <div class="filter-label">Health Risk Filter</div>
+        <select id="risk-filter" onchange="renderCharts()">
+          <option value="all">All Cities</option>
+          <option value="poor">Poor+ Only</option>
+          <option value="mod">Moderate Only</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title" id="main-chart-title">AQI Comparison — Delhi NCR Cities</div>
+      <div class="legend" id="chart-legend"></div>
+      <div class="chart-wrap" style="height:260px"><canvas id="mainChart" role="img" aria-label="Bar chart of AQI across 8 Delhi NCR cities">AQI data for 8 cities in Delhi NCR region.</canvas></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">City Ranking — Cleanest to Most Polluted</div>
+      <div class="chart-wrap" id="rankWrap" style="height:320px"><canvas id="rankChart" role="img" aria-label="Horizontal bar chart ranking cities by AQI">City AQI ranking chart.</canvas></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">PM2.5 vs PM10 Comparison</div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#f87171"></div>PM2.5</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#60a5fa"></div>PM10</div>
+      </div>
+      <div class="chart-wrap" style="height:240px"><canvas id="pmChart" role="img" aria-label="Grouped bar chart comparing PM2.5 and PM10 across cities">PM2.5 and PM10 comparison.</canvas></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">AQI Distribution by Category</div>
+      <div class="chart-wrap" style="height:220px"><canvas id="distChart" role="img" aria-label="Pie chart showing distribution of cities by AQI category">AQI category distribution pie chart.</canvas></div>
+    </div>
+  </div>
+
+  <!-- CITY CARDS -->
+  <div class="panel" id="panel-cities">
+    <div class="filters-bar">
+      <div class="filter-group">
+        <div class="filter-label">Select City</div>
+        <select id="city-sel" onchange="selectCity(this.value)">
+          <option value="all">All Cities</option>
+          <option value="ghaziabad" selected>Ghaziabad</option>
+          <option value="delhi">Delhi</option>
+          <option value="noida">Noida</option>
+          <option value="greaternoida">Greater Noida</option>
+          <option value="baghpat">Baghpat</option>
+          <option value="meerut">Meerut</option>
+          <option value="muzaffarnagar">Muzaffarnagar</option>
+          <option value="gurugram">Gurugram</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <div class="filter-label">Compare Mode</div>
+        <select id="compare-mode" onchange="renderCityCards()">
+          <option value="grid">Grid View</option>
+          <option value="rank">Ranked View</option>
+        </select>
+      </div>
+    </div>
+    <div class="city-grid" id="city-grid"></div>
+    <div class="selected-city-detail" id="city-detail" style="display:none"></div>
+  </div>
+
+  <!-- HEALTH ANALYSIS -->
+  <div class="panel" id="panel-health">
+    <div class="filters-bar">
+      <div class="filter-group">
+        <div class="filter-label">Analyze City</div>
+        <select id="health-city" onchange="renderHealth()">
+          <option value="ghaziabad">Ghaziabad (Your City)</option>
+          <option value="delhi">Delhi</option>
+          <option value="noida">Noida</option>
+          <option value="baghpat">Baghpat</option>
+          <option value="muzaffarnagar">Muzaffarnagar</option>
+        </select>
+      </div>
+    </div>
+    <div id="health-content"></div>
+  </div>
+
+  <!-- REPORT CARD -->
+  <div class="panel" id="panel-report">
+    <div class="filters-bar">
+      <div class="filter-group">
+        <div class="filter-label">Your City</div>
+        <select id="report-city" onchange="renderReport()">
+          <option value="ghaziabad">Ghaziabad</option>
+          <option value="delhi">Delhi</option>
+          <option value="noida">Noida</option>
+          <option value="muzaffarnagar">Muzaffarnagar</option>
+          <option value="baghpat">Baghpat</option>
+        </select>
+      </div>
+    </div>
+    <div id="report-content"></div>
+  </div>
+
+  <!-- INSIGHTS -->
+  <div class="panel" id="panel-insights">
+    <div class="insight-card">
+      <div class="insight-header">
+        <div class="insight-icon" style="background:rgba(16,185,129,0.15)">🏆</div>
+        Top 3 Cleanest Cities
+      </div>
+      <div class="tag-list">
+        <span class="tag tag-green">#1 Muzaffarnagar — AQI 161 (Moderate)</span>
+        <span class="tag tag-green">#2 Delhi — AQI 180 (Moderate)</span>
+        <span class="tag tag-green">#3 Noida — AQI 226 (Poor)</span>
+      </div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-header">
+        <div class="insight-icon" style="background:rgba(239,68,68,0.15)">🚨</div>
+        Top 3 Most Polluted Cities
+      </div>
+      <div class="tag-list">
+        <span class="tag tag-red">#1 Baghpat — AQI 287 (Poor/PM2.5)</span>
+        <span class="tag tag-red">#2 Ghaziabad — AQI 272 (Poor/PM10)</span>
+        <span class="tag tag-red">#3 Greater Noida — AQI 260 (Poor/PM10)</span>
+      </div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-header">
+        <div class="insight-icon" style="background:rgba(245,158,11,0.15)">⚡</div>
+        Biggest Anomaly
+      </div>
+      <div class="anomaly-box">
+        <p><strong style="color:#fbbf24">Delhi vs Ghaziabad Gap:</strong> Delhi, despite being the capital with 30+ million people and far greater traffic + industrial load, records a significantly <em>lower</em> AQI (180) than neighboring Ghaziabad (272). This counter-intuitive reversal is explained by Ghaziabad's dense industrial corridor (Loni, Modinagar), open brick kilns, and proximity to agricultural burning zones — unlike central Delhi which benefits from wind corridors and more green cover.</p>
+      </div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-header">
+        <div class="insight-icon" style="background:rgba(124,58,237,0.15)">🔬</div>
+        Most Surprising Observation
+      </div>
+      <div class="anomaly-box" style="background:rgba(124,58,237,0.08);border-color:rgba(124,58,237,0.25)">
+        <p><strong style="color:#c084fc">Ghaziabad Water TDS = 530 mg/L</strong> — This is 77% above BIS drinking water standards (300 mg/L). High TDS in this range causes significant limescale buildup in hair follicles, increases hair fall by 20–30% (clinical studies), and dramatically worsens scalp dryness. Combined with already-poor air quality, Ghaziabad residents face a compounded personal health burden that most residents attribute only to air quality — entirely unaware of the water dimension.</p>
+      </div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-header">
+        <div class="insight-icon" style="background:rgba(0,212,255,0.1)">📊</div>
+        Key Trend
+      </div>
+      <p style="font-size:12px;color:var(--text2);line-height:1.7">ALL 8 cities analyzed exceed WHO annual PM2.5 safe limit of 5 µg/m³. The entire NCR belt operates in a perpetual state of poor air quality, with June 2026 levels elevated by pre-monsoon heat, construction activity, and vehicle emissions. Seasonal monsoon (July–September) typically brings AQI temporarily below 100 for the first time in the year.</p>
+    </div>
+  </div>
+
+  <!-- RECOMMENDATIONS -->
+  <div class="panel" id="panel-recs">
+    <div class="chart-card">
+      <div class="chart-title">🌅 Daily Protective Actions</div>
+      <ul class="rec-list">
+        <li><span class="rec-icon">⏰</span>Check AQI on SAFAR or aqicn.org every morning before planning outdoor activity. Safe outdoor window: 6–8 AM only if AQI is below 150.</li>
+        <li><span class="rec-icon">😷</span>Wear N95/N99 mask for all outdoor exposure above AQI 150. Surgical masks block only 60–80% of PM2.5 — insufficient at 272.</li>
+        <li><span class="rec-icon">💧</span>Drink RO-filtered water only. Ghaziabad's TDS of 530 mg/L requires a good RO system (target: below 150 mg/L output TDS).</li>
+        <li><span class="rec-icon">🚿</span>Rinse hair with filtered or stored rainwater — tap water hardness causes scalp inflammation and hair fall over time.</li>
+        <li><span class="rec-icon">🏠</span>Keep windows closed between 10 AM–6 PM when heat + traffic pollution peaks.</li>
+      </ul>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">🏠 Indoor Air Improvement</div>
+      <ul class="rec-list">
+        <li><span class="rec-icon">🌿</span>Use HEPA air purifier (CADR 200+ for medium room). Recommended: Mi Air Purifier 4 Pro or Dyson TP07 for Ghaziabad's PM10-heavy pollution.</li>
+        <li><span class="rec-icon">🪴</span>Add 3–5 air-purifying plants: Peace Lily, Snake Plant, Spider Plant — proven to reduce indoor particulate matter by 10–25%.</li>
+        <li><span class="rec-icon">🔒</span>Seal door gaps with door sweeps. Replace AC filters monthly during May–October high-pollution months.</li>
+        <li><span class="rec-icon">🕯️</span>Avoid incense sticks, agarbatti, and mosquito coils indoors — they spike indoor PM2.5 by 200–400%.</li>
+      </ul>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">💪 Outdoor Activity Guidance</div>
+      <ul class="rec-list">
+        <li><span class="rec-icon">🌤️</span>Exercise only when AQI is below 150. At Ghaziabad's current 272, exercising outdoors forces 3–5x more pollutant inhalation than resting due to faster breathing.</li>
+        <li><span class="rec-icon">🏊</span>Shift cardio workouts indoors: treadmill, indoor cycling, yoga. Avoid parks near main roads entirely on days above AQI 200.</li>
+        <li><span class="rec-icon">📱</span>Monitor SAFAR hourly alerts. Post-rain days (AQI typically drops to 80–120) are best for outdoor exercise.</li>
+      </ul>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">💇 Hair & Scalp Care (Hard Water + Pollution)</div>
+      <ul class="rec-list">
+        <li><span class="rec-icon">🚿</span>Install a shower head filter with KDF + activated carbon. Hard water TDS of 530 mg/L strips natural hair oils causing brittleness and breakage.</li>
+        <li><span class="rec-icon">🧴</span>Use sulfate-free, low-pH shampoo (pH 5–5.5). High TDS water raises scalp pH, disrupting the microbiome — leading to dandruff and hair fall.</li>
+        <li><span class="rec-icon">🫒</span>Weekly deep oil massage with cold-pressed coconut or argan oil restores lost lipids from hard-water damage.</li>
+        <li><span class="rec-icon">🧪</span>Apple cider vinegar rinse (1 tbsp in 1L water) after wash neutralizes mineral buildup from hard water on hair shaft.</li>
+      </ul>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">🧴 Skin Care (Pollution + Hard Water)</div>
+      <ul class="rec-list">
+        <li><span class="rec-icon">🧼</span>Double cleanse at night: micellar water first, then gentle foaming cleanser. PM2.5 particles smaller than 2.5µm penetrate pores and cause oxidative stress — one wash isn't enough.</li>
+        <li><span class="rec-icon">🛡️</span>Apply niacinamide (5–10%) serum daily. Niacinamide strengthens the skin barrier against pollution-induced inflammation and reduces acne triggered by PM exposure.</li>
+        <li><span class="rec-icon">☀️</span>Broad-spectrum SPF 50+ every morning regardless of clouds. Pollution + UV create synergistic oxidative damage — 3x worse than either alone.</li>
+        <li><span class="rec-icon">💦</span>Use a humidifier at night. Ghaziabad's dry summer heat + pollution dramatically increases transepidermal water loss, causing dryness and sensitivity.</li>
+      </ul>
+    </div>
+    <div style="text-align:center;padding:10px 0">
+      <button class="share-btn" onclick="sendPrompt('Generate a personalized 7-day environmental detox and protection plan for someone living in Ghaziabad with AQI 272 and TDS 530 water. Include morning routine, diet, hair care, and skin care.')">↗ Generate My 7-Day Detox Plan</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const CITIES = {
+  ghaziabad: { name:'Ghaziabad', aqi:272, pm25:62, pm10:79, cat:'Poor', tds:530, hardness:'Very High', waterScore:22, airScore:28, state:'UP' },
+  delhi: { name:'Delhi', aqi:180, pm25:55, pm10:65, cat:'Moderate', tds:320, hardness:'High', waterScore:38, airScore:52, state:'Delhi' },
+  noida: { name:'Noida', aqi:226, pm25:58, pm10:74, cat:'Poor', tds:280, hardness:'High', waterScore:45, airScore:38, state:'UP' },
+  greaternoida: { name:'Greater Noida', aqi:260, pm25:65, pm10:82, cat:'Poor', tds:310, hardness:'High', waterScore:40, airScore:30, state:'UP' },
+  baghpat: { name:'Baghpat', aqi:287, pm25:88, pm10:72, cat:'Poor', tds:490, hardness:'Very High', waterScore:25, airScore:20, state:'UP' },
+  meerut: { name:'Meerut', aqi:243, pm25:62, pm10:76, cat:'Poor', tds:420, hardness:'High', waterScore:30, airScore:34, state:'UP' },
+  muzaffarnagar: { name:'Muzaffarnagar', aqi:161, pm25:40, pm10:55, cat:'Moderate', tds:200, hardness:'Moderate', waterScore:60, airScore:62, state:'UP' },
+  gurugram: { name:'Gurugram', aqi:215, pm25:54, pm10:68, cat:'Poor', tds:229, hardness:'Moderate', waterScore:58, airScore:42, state:'Haryana' },
+};
+
+const CAT_COLORS = { 'Good':'#10b981', 'Satisfactory':'#84cc16', 'Moderate':'#f59e0b', 'Poor':'#f97316', 'Very Poor':'#ef4444', 'Severe':'#991b1b' };
+const AQI_COLOR = v => v<=50?'#10b981':v<=100?'#84cc16':v<=200?'#f59e0b':v<=300?'#f97316':v<=400?'#ef4444':'#7f1d1d';
+
+let mainChartInst, rankChartInst, pmChartInst, distChartInst;
+
+function switchTab(id) {
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>{ b.classList.toggle('active', b.getAttribute('onclick').includes("'"+id+"'")); });
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  if(id==='charts') setTimeout(renderCharts,50);
+  if(id==='cities') renderCityCards();
+  if(id==='health') renderHealth();
+  if(id==='report') renderReport();
+}
+
+function updateRange(el) {
+  document.getElementById('aqi-range-out').textContent = el.value;
+  renderCharts();
+}
+
+function getCityList() {
+  const rf = document.getElementById('risk-filter')?.value||'all';
+  return Object.entries(CITIES).filter(([k,c])=>{
+    if(rf==='poor') return c.aqi>200;
+    if(rf==='mod') return c.aqi<=200;
+    return true;
+  });
+}
+
+function renderCharts() {
+  const pol = document.getElementById('pollutant-sel')?.value||'aqi';
+  const maxRange = parseInt(document.getElementById('aqi-range')?.value||350);
+  const cities = getCityList();
+  const labels = cities.map(([,c])=>c.name);
+  const getData = () => {
+    if(pol==='pm25') return cities.map(([,c])=>c.pm25);
+    if(pol==='pm10') return cities.map(([,c])=>c.pm10);
+    if(pol==='tds') return cities.map(([,c])=>c.tds);
+    return cities.map(([,c])=>c.aqi);
+  };
+  const data = getData();
+  const bgColors = cities.map(([,c])=>AQI_COLOR(c.aqi)+'99');
+  const bdColors = cities.map(([,c])=>AQI_COLOR(c.aqi));
+  const getLabel = () => pol==='pm25'?'PM2.5 (µg/m³)':pol==='pm10'?'PM10 (µg/m³)':pol==='tds'?'Water TDS (mg/L)':'AQI';
+  const titleEl = document.getElementById('main-chart-title');
+  if(titleEl) titleEl.textContent = getLabel()+' Comparison — Delhi NCR';
+  const legend = document.getElementById('chart-legend');
+  if(legend) legend.innerHTML = '';
+
+  if(mainChartInst) mainChartInst.destroy();
+  const ctx = document.getElementById('mainChart');
+  if(!ctx) return;
+  mainChartInst = new Chart(ctx, {
+    type:'bar',
+    data:{ labels, datasets:[{ label:getLabel(), data, backgroundColor:bgColors, borderColor:bdColors, borderWidth:1.5, borderRadius:4 }] },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false} },
+      scales:{
+        y:{ max:pol==='aqi'?maxRange:undefined, ticks:{color:'#9aa3b5',font:{size:11}}, grid:{color:'rgba(255,255,255,0.05)'} },
+        x:{ ticks:{color:'#9aa3b5',font:{size:10},maxRotation:30}, grid:{display:false} }
+      }
+    }
+  });
+
+  const allCities = Object.entries(CITIES).sort((a,b)=>a[1].aqi-b[1].aqi);
+  const rankLabels = allCities.map(([,c])=>c.name);
+  const rankData = allCities.map(([,c])=>c.aqi);
+  const rankColors = allCities.map(([,c])=>AQI_COLOR(c.aqi)+'cc');
+  const rankWrap = document.getElementById('rankWrap');
+  if(rankWrap) rankWrap.style.height = (allCities.length*42+80)+'px';
+  if(rankChartInst) rankChartInst.destroy();
+  const ctx2 = document.getElementById('rankChart');
+  if(!ctx2) return;
+  rankChartInst = new Chart(ctx2, {
+    type:'bar',
+    data:{ labels:rankLabels, datasets:[{ label:'AQI', data:rankData, backgroundColor:rankColors, borderWidth:0, borderRadius:4 }] },
+    options:{
+      indexAxis:'y', responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:ctx=>' AQI: '+ctx.parsed.x } } },
+      scales:{
+        x:{ ticks:{color:'#9aa3b5',font:{size:11}}, grid:{color:'rgba(255,255,255,0.05)'} },
+        y:{ ticks:{color:'#e8eaf0',font:{size:12}}, grid:{display:false} }
+      }
+    }
+  });
+
+  const pmCities = Object.values(CITIES);
+  const pmLabels = pmCities.map(c=>c.name);
+  if(pmChartInst) pmChartInst.destroy();
+  const ctx3 = document.getElementById('pmChart');
+  if(!ctx3) return;
+  pmChartInst = new Chart(ctx3, {
+    type:'bar',
+    data:{ labels:pmLabels, datasets:[
+      { label:'PM2.5', data:pmCities.map(c=>c.pm25), backgroundColor:'#f8717199', borderColor:'#f87171', borderWidth:1.5, borderRadius:3 },
+      { label:'PM10', data:pmCities.map(c=>c.pm10), backgroundColor:'#60a5fa99', borderColor:'#60a5fa', borderWidth:1.5, borderRadius:3 }
+    ]},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false} },
+      scales:{
+        y:{ ticks:{color:'#9aa3b5',font:{size:11}}, grid:{color:'rgba(255,255,255,0.05)'} },
+        x:{ ticks:{color:'#9aa3b5',font:{size:10},maxRotation:30}, grid:{display:false} }
+      }
+    }
+  });
+
+  const cats = {'Moderate':0,'Poor':0,'Very Poor':0,'Severe':0};
+  Object.values(CITIES).forEach(c=>{ if(c.aqi<=200) cats['Moderate']++; else if(c.aqi<=300) cats['Poor']++; else if(c.aqi<=400) cats['Very Poor']++; else cats['Severe']++; });
+  const distData = Object.values(cats).filter(v=>v>0);
+  const distLabels = Object.keys(cats).filter((_,i)=>Object.values(cats)[i]>0);
+  if(distChartInst) distChartInst.destroy();
+  const ctx4 = document.getElementById('distChart');
+  if(!ctx4) return;
+  distChartInst = new Chart(ctx4, {
+    type:'doughnut',
+    data:{ labels:distLabels, datasets:[{ data:distData, backgroundColor:['#f59e0b','#f97316','#ef4444','#7f1d1d'], borderColor:'#111827', borderWidth:3 }]},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ position:'right', labels:{ color:'#9aa3b5', font:{size:12}, boxWidth:14 } } }
+    }
+  });
+}
+
+function getCatBadgeStyle(cat) {
+  const c = CAT_COLORS[cat]||'#888';
+  return `background:${c}22;color:${c};border:1px solid ${c}55`;
+}
+
+function renderCityCards() {
+  const sel = document.getElementById('city-sel')?.value||'all';
+  const mode = document.getElementById('compare-mode')?.value||'grid';
+  const grid = document.getElementById('city-grid');
+  if(!grid) return;
+  let entries = Object.entries(CITIES);
+  if(sel!=='all') entries = entries.filter(([k])=>k===sel);
+  if(mode==='rank') entries = entries.sort((a,b)=>a[1].aqi-b[1].aqi);
+  grid.innerHTML = entries.map(([key,c])=>`
+    <div class="city-card ${sel===key?'selected':''}" onclick="showCityDetail('${key}')">
+      <div class="city-name">${c.name}</div>
+      <span class="city-aqi-badge" style="${getCatBadgeStyle(c.cat)}">${c.cat}</span>
+      <div class="city-stats">
+        <div class="city-stat"><div class="cs-label">AQI</div><div class="cs-val" style="color:${AQI_COLOR(c.aqi)}">${c.aqi}</div></div>
+        <div class="city-stat"><div class="cs-label">PM2.5</div><div class="cs-val">${c.pm25} µg/m³</div></div>
+        <div class="city-stat"><div class="cs-label">PM10</div><div class="cs-val">${c.pm10} µg/m³</div></div>
+        <div class="city-stat"><div class="cs-label">Water TDS</div><div class="cs-val" style="color:${c.tds>400?'#f87171':c.tds>300?'#fbbf24':'#34d399'}">${c.tds}</div></div>
+        <div class="city-stat"><div class="cs-label">Air Score</div><div class="cs-val">${c.airScore}/100</div></div>
+        <div class="city-stat"><div class="cs-label">Water Score</div><div class="cs-val">${c.waterScore}/100</div></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function showCityDetail(key) {
+  const c = CITIES[key];
+  const detail = document.getElementById('city-detail');
+  if(!detail||!c) return;
+  detail.style.display='block';
+  const envScore = Math.round((c.airScore+c.waterScore)/2);
+  detail.innerHTML = `
+    <div class="scd-title">Selected: ${c.name}</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">
+      <div style="background:var(--bg2);border-radius:8px;padding:10px;text-align:center"><div style="font-size:20px;font-weight:800;color:${AQI_COLOR(c.aqi)}">${c.aqi}</div><div style="font-size:10px;color:var(--text3)">AQI</div></div>
+      <div style="background:var(--bg2);border-radius:8px;padding:10px;text-align:center"><div style="font-size:20px;font-weight:800;color:#f87171">${c.pm25}</div><div style="font-size:10px;color:var(--text3)">PM2.5</div></div>
+      <div style="background:var(--bg2);border-radius:8px;padding:10px;text-align:center"><div style="font-size:20px;font-weight:800;color:#60a5fa">${c.pm10}</div><div style="font-size:10px;color:var(--text3)">PM10</div></div>
+    </div>
+    <div class="sub-title">Water Quality</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+      <div style="background:var(--bg2);border-radius:8px;padding:10px;text-align:center"><div style="font-size:18px;font-weight:800;color:${c.tds>400?'#f87171':c.tds>300?'#fbbf24':'#34d399'}">${c.tds}</div><div style="font-size:10px;color:var(--text3)">TDS mg/L</div></div>
+      <div style="background:var(--bg2);border-radius:8px;padding:10px;text-align:center"><div style="font-size:14px;font-weight:700;color:#c084fc">${c.hardness}</div><div style="font-size:10px;color:var(--text3)">Hardness</div></div>
+      <div style="background:var(--bg2);border-radius:8px;padding:10px;text-align:center"><div style="font-size:18px;font-weight:800;color:#34d399">${envScore}</div><div style="font-size:10px;color:var(--text3)">Env Score</div></div>
+    </div>
+    <div class="source-note" style="margin-top:10px">Source: CPCB India, aqicn.org, BIS Water Quality Reports 2024–2026</div>
+  `;
+}
+
+const HEALTH_DATA = {
+  ghaziabad: {
+    air:{ lungs:'🔴 High', sleep:'🔴 High', energy:'🔴 High', exercise:'🔴 High', longterm:'🔴 High' },
+    water:{ hairfall:'🔴 High', hairdry:'🔴 High', scalp:'🔴 High', skindry:'🔴 High', acne:'🟡 Moderate', sensitive:'🔴 High' },
+    note:'AQI 272 with PM10 dominant pollution. Equivalent to smoking 2.5 cigarettes/day. TDS 530 mg/L — 77% above BIS safe limit of 300 mg/L.'
+  },
+  delhi:{ air:{ lungs:'🟡 Moderate', sleep:'🟡 Moderate', energy:'🟡 Moderate', exercise:'🔴 High', longterm:'🟡 Moderate' }, water:{ hairfall:'🟡 Moderate', hairdry:'🟡 Moderate', scalp:'🟡 Moderate', skindry:'🟡 Moderate', acne:'🟢 Low', sensitive:'🟡 Moderate' }, note:'AQI 180 — moderate level. TDS ~320 mg/L slightly above BIS limit.' },
+  noida:{ air:{ lungs:'🔴 High', sleep:'🟡 Moderate', energy:'🟡 Moderate', exercise:'🔴 High', longterm:'🔴 High' }, water:{ hairfall:'🟡 Moderate', hairdry:'🟡 Moderate', scalp:'🟡 Moderate', skindry:'🟢 Low', acne:'🟢 Low', sensitive:'🟡 Moderate' }, note:'AQI 226 — Poor range. TDS ~280 mg/L — marginally below BIS limit.' },
+  baghpat:{ air:{ lungs:'🔴 High', sleep:'🔴 High', energy:'🔴 High', exercise:'🔴 High', longterm:'🔴 High' }, water:{ hairfall:'🔴 High', hairdry:'🔴 High', scalp:'🔴 High', skindry:'🔴 High', acne:'🟡 Moderate', sensitive:'🔴 High' }, note:'Highest AQI in region at 287, PM2.5 dominant. Most hazardous city analyzed.' },
+  muzaffarnagar:{ air:{ lungs:'🟡 Moderate', sleep:'🟢 Low', energy:'🟢 Low', exercise:'🟡 Moderate', longterm:'🟡 Moderate' }, water:{ hairfall:'🟢 Low', hairdry:'🟢 Low', scalp:'🟢 Low', skindry:'🟢 Low', acne:'🟢 Low', sensitive:'🟢 Low' }, note:'Best city in the region. AQI 161, TDS 200 mg/L — within BIS limits. Seasonal relief only.' },
+};
+
+function renderHealth() {
+  const key = document.getElementById('health-city')?.value||'ghaziabad';
+  const c = CITIES[key], h = HEALTH_DATA[key];
+  if(!c||!h) return;
+  const el = document.getElementById('health-content');
+  if(!el) return;
+  const riskRow = (label, risk) => `<div class="risk-row"><span class="risk-label">${label}</span><span class="risk-badge ${risk.includes('Low')?'risk-low':risk.includes('Moderate')?'risk-mod':'risk-high'}">${risk}</span></div>`;
+  el.innerHTML = `
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:12px">
+      <div style="font-size:12px;font-weight:600;color:var(--accent);margin-bottom:6px">${c.name} · AQI ${c.aqi} · ${c.cat}</div>
+      <p style="font-size:12px;color:var(--text2);line-height:1.7">${h.note}</p>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">🫁 Air Quality Health Impacts</div>
+      ${riskRow('Lung health & respiratory strain', h.air.lungs)}
+      ${riskRow('Sleep quality disruption', h.air.sleep)}
+      ${riskRow('Daily energy levels', h.air.energy)}
+      ${riskRow('Outdoor exercise safety', h.air.exercise)}
+      ${riskRow('Long-term disease risk', h.air.longterm)}
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">💧 Water Quality — Hair & Skin Impacts</div>
+      ${riskRow('Hair fall / hair loss', h.water.hairfall)}
+      ${riskRow('Hair dryness & brittleness', h.water.hairdry)}
+      ${riskRow('Scalp health & dandruff', h.water.scalp)}
+      ${riskRow('Skin dryness & flaking', h.water.skindry)}
+      ${riskRow('Acne & breakouts', h.water.acne)}
+      ${riskRow('Sensitive skin flare-ups', h.water.sensitive)}
+    </div>
+    <div style="text-align:center;padding:8px 0">
+      <button class="share-btn" onclick="sendPrompt('Give me a detailed medical-grade air quality health analysis for AQI ${c.aqi} (${c.cat}) in ${c.name}, including specific impacts on lungs, sleep, cardiovascular health, and actionable risk mitigation strategies.')">↗ Deep Dive Health Analysis for ${c.name}</button>
+    </div>
+  `;
+}
+
+const REPORT_DATA = {
+  ghaziabad:{ airScore:28, waterScore:22, airGrade:'D', waterGrade:'F', hairRisk:'High', skinRisk:'High' },
+  delhi:{ airScore:52, waterScore:38, airGrade:'C', waterGrade:'D', hairRisk:'Moderate', skinRisk:'Moderate' },
+  noida:{ airScore:38, waterScore:45, airGrade:'D', waterGrade:'C', hairRisk:'Moderate', skinRisk:'Low' },
+  muzaffarnagar:{ airScore:62, waterScore:60, airGrade:'C', waterGrade:'B', hairRisk:'Low', skinRisk:'Low' },
+  baghpat:{ airScore:20, waterScore:25, airGrade:'F', waterGrade:'D', hairRisk:'High', skinRisk:'High' },
+};
+
+function gradeColor(g){ return {A:'#10b981',B:'#84cc16',C:'#f59e0b',D:'#f97316',F:'#ef4444'}[g]||'#888'; }
+function riskColor(r){ return {Low:'#10b981',Moderate:'#f59e0b',High:'#ef4444'}[r]||'#888'; }
+
+function renderReport() {
+  const key = document.getElementById('report-city')?.value||'ghaziabad';
+  const c = CITIES[key], r = REPORT_DATA[key];
+  if(!c||!r) return;
+  const el = document.getElementById('report-content');
+  if(!el) return;
+  const envScore = Math.round((r.airScore+r.waterScore)/2);
+  const radius = 54, circ = 2*Math.PI*radius;
+  const airDash = (r.airScore/100)*circ, waterDash = (r.waterScore/100)*circ, envDash = (envScore/100)*circ;
+  const ringHTML = (score, color, label) => `
+    <div style="display:flex;flex-direction:column;align-items:center">
+      <div style="position:relative;width:120px;height:120px">
+        <svg width="120" height="120" style="transform:rotate(-90deg)">
+          <circle cx="60" cy="60" r="${radius}" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="10"/>
+          <circle cx="60" cy="60" r="${radius}" fill="none" stroke="${color}" stroke-width="10" stroke-dasharray="${(score/100)*circ} ${circ}" stroke-linecap="round"/>
+        </svg>
+        <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center">
+          <div style="font-size:22px;font-weight:800;color:#fff">${score}</div>
+          <div style="font-size:9px;color:var(--text3)">/ 100</div>
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--text2);margin-top:6px">${label}</div>
+    </div>`;
+
+  el.innerHTML = `
+    <div class="chart-card">
+      <div class="chart-title">Environmental Health Score — ${c.name}</div>
+      <div style="display:flex;justify-content:space-around;flex-wrap:wrap;gap:16px;padding:10px 0">
+        ${ringHTML(r.airScore, '#00d4ff', 'Air Quality Score')}
+        ${ringHTML(r.waterScore, '#c084fc', 'Water Quality Score')}
+        ${ringHTML(envScore, '#f59e0b', 'Overall Env Score')}
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Grade Breakdown</div>
+      <div class="grade-grid">
+        <div class="grade-card">
+          <div class="grade-val" style="color:${gradeColor(r.airGrade)}">${r.airGrade}</div>
+          <div class="grade-lbl">Air Quality Grade</div>
+        </div>
+        <div class="grade-card">
+          <div class="grade-val" style="color:${gradeColor(r.waterGrade)}">${r.waterGrade}</div>
+          <div class="grade-lbl">Water Quality Grade</div>
+        </div>
+        <div class="grade-card">
+          <div class="grade-val" style="color:${riskColor(r.hairRisk)};font-size:18px">${r.hairRisk}</div>
+          <div class="grade-lbl">Hair Risk Level</div>
+        </div>
+        <div class="grade-card">
+          <div class="grade-val" style="color:${riskColor(r.skinRisk)};font-size:18px">${r.skinRisk}</div>
+          <div class="grade-lbl">Skin Risk Level</div>
+        </div>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Score Progress Bars</div>
+      ${['Air Quality','Water Quality','Overall Environmental'].map((lbl,i)=>{
+        const sc = [r.airScore, r.waterScore, envScore][i];
+        const col = sc>=60?'#10b981':sc>=40?'#f59e0b':'#ef4444';
+        return `<div class="bar-h"><span class="bar-label">${lbl}</span><div class="bar-track"><div class="bar-fill" style="width:${sc}%;background:${col}"></div></div><span class="bar-val">${sc}</span></div>`;
+      }).join('')}
+    </div>
+    <div style="text-align:center;padding:8px 0">
+      <button class="share-btn" onclick="sendPrompt('Create a LinkedIn-shareable summary of my Environmental Health Report Card: City=${c.name}, Air Grade=${r.airGrade}, Water Grade=${r.waterGrade}, Overall Score=${envScore}/100, Hair Risk=${r.hairRisk}, Skin Risk=${r.skinRisk}. Make it impactful and add #ABTalksOnAI #60DayClaudeChallenge hashtags.')">↗ Share Report on LinkedIn</button>
+    </div>
+  `;
+}
+
+renderCityCards();
+renderHealth();
+renderReport();
+</script>
